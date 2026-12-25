@@ -1,0 +1,295 @@
+\documentclass{article}
+\usepackage{fuzz}
+\begin{document}
+\section*{PSVS state model (Tasks 4 to 6)}
+
+\begin{zed}
+[DEPOSITOR, BOX, CHAMBER, SPECIES]
+\also
+STATUS ::= stored | withdrawn | quarantined \\
+MODE ::= normal | maintenance \\
+FLAG ::= yes | no \\
+REPORT ::= ok | notOwner | inMaintenance | quotaExceeded | boxNotStored | unknownBox
+\end{zed}
+
+Four chambers (ASSUMPTION-1) with the capacities of S3.
+\begin{axdef}
+c1, c2, c3, c4 : CHAMBER \\
+maxCap : CHAMBER \fun \nat
+\where
+\disjoint \langle \{c1\}, \{c2\}, \{c3\}, \{c4\} \rangle \\
+CHAMBER = \{ c1, c2, c3, c4 \} \\
+maxCap~c1 = 50000 \\
+maxCap~c2 = 50000 \\
+maxCap~c3 = 50000 \\
+maxCap~c4 = 20000
+\end{axdef}
+
+\begin{schema}{VaultState}
+registered : \power DEPOSITOR \\
+owner : BOX \ffun DEPOSITOR \\
+species : BOX \ffun SPECIES \\
+status : BOX \ffun STATUS \\
+location : BOX \ffun CHAMBER \\
+capacity : CHAMBER \fun \nat \\
+temp : CHAMBER \fun \num \\
+mode : CHAMBER \fun MODE \\
+inspected : \power BOX \\
+used : DEPOSITOR \cross SPECIES \fun \nat \\
+emergency : FLAG
+\where
+\dom species = \dom owner \\
+\dom status = \dom owner \\
+\ran owner \subseteq registered \\
+\dom location = \dom (status \nrres \{withdrawn\}) \\
+capacity = maxCap \\
+\forall c : CHAMBER @ \# (location \rres \{c\}) \leq capacity~c \\
+\forall c : CHAMBER @ mode~c = normal \implies temp~c \leq (0 - 18) \\
+\forall c : CHAMBER @ temp~c \leq 0 \\
+inspected \subseteq \dom (status \rres \{withdrawn\})
+\end{schema}
+
+\begin{schema}{InitVaultState}
+VaultState'
+\where
+registered' = \emptyset \\
+owner' = \emptyset \\
+species' = \emptyset \\
+status' = \emptyset \\
+location' = \emptyset \\
+capacity' = maxCap \\
+temp' = (\lambda c : CHAMBER @ (0 - 18)) \\
+mode' = (\lambda c : CHAMBER @ normal) \\
+inspected' = \emptyset \\
+used' = (\lambda p : DEPOSITOR \cross SPECIES @ 0) \\
+emergency' = no
+\end{schema}
+
+\section*{Operations}
+
+\begin{schema}{Deposit}
+\Delta VaultState \\
+d? : DEPOSITOR \\
+b? : BOX \\
+s? : SPECIES \\
+c? : CHAMBER
+\where
+d? \in registered \\
+b? \notin \dom owner \\
+mode~c? = normal \\
+\# (location \rres \{c?\}) < capacity~c? \\
+owner' = owner \cup \{b? \mapsto d?\} \\
+species' = species \cup \{b? \mapsto s?\} \\
+status' = status \cup \{b? \mapsto stored\} \\
+location' = location \cup \{b? \mapsto c?\} \\
+registered' = registered \\
+capacity' = capacity \\
+temp' = temp \\
+mode' = mode \\
+inspected' = inspected \\
+used' = used \\
+emergency' = emergency
+\end{schema}
+
+S10: at most 20 percent per species per calendar year. The base is the boxes
+still held plus those already withdrawn this year (ASSUMPTION-2).
+\begin{schema}{WithdrawOK}
+\Delta VaultState \\
+d? : DEPOSITOR \\
+b? : BOX \\
+report! : REPORT
+\where
+b? \in \dom owner \\
+owner~b? = d? \\
+status~b? = stored \\
+mode~(location~b?) = normal \\
+5 * (used(d?, species~b?) + 1) \leq \\
+\t1 \# \{ x : \dom location | owner~x = d? \land species~x = species~b? \} \\
+\t2 + used(d?, species~b?) \\
+status' = status \oplus \{b? \mapsto withdrawn\} \\
+location' = \{b?\} \ndres location \\
+used' = used \oplus \{(d?, species~b?) \mapsto used(d?, species~b?) + 1\} \\
+owner' = owner \\
+species' = species \\
+registered' = registered \\
+capacity' = capacity \\
+temp' = temp \\
+mode' = mode \\
+inspected' = inspected \\
+emergency' = emergency \\
+report! = ok
+\end{schema}
+
+\begin{schema}{Inspect}
+\Delta VaultState \\
+b? : BOX
+\where
+b? \in \dom (status \rres \{withdrawn\}) \\
+inspected' = inspected \cup \{b?\} \\
+owner' = owner \\
+species' = species \\
+status' = status \\
+location' = location \\
+registered' = registered \\
+capacity' = capacity \\
+temp' = temp \\
+mode' = mode \\
+used' = used \\
+emergency' = emergency
+\end{schema}
+
+\begin{schema}{Redeposit}
+\Delta VaultState \\
+d? : DEPOSITOR \\
+b? : BOX \\
+c? : CHAMBER
+\where
+b? \in inspected \\
+owner~b? = d? \\
+mode~c? = normal \\
+\# (location \rres \{c?\}) < capacity~c? \\
+status' = status \oplus \{b? \mapsto stored\} \\
+location' = location \cup \{b? \mapsto c?\} \\
+inspected' = inspected \setminus \{b?\} \\
+owner' = owner \\
+species' = species \\
+registered' = registered \\
+capacity' = capacity \\
+temp' = temp \\
+mode' = mode \\
+used' = used \\
+emergency' = emergency
+\end{schema}
+
+\begin{schema}{StartMaintenance}
+\Delta VaultState \\
+c? : CHAMBER
+\where
+mode~c? = normal \\
+mode' = mode \oplus \{c? \mapsto maintenance\} \\
+owner' = owner \\
+species' = species \\
+status' = status \\
+location' = location \\
+registered' = registered \\
+capacity' = capacity \\
+temp' = temp \\
+inspected' = inspected \\
+used' = used \\
+emergency' = emergency
+\end{schema}
+
+\begin{schema}{QueryChamberLoad}
+\Xi VaultState \\
+c? : CHAMBER \\
+load! : \nat
+\where
+load! = \# (location \rres \{c?\})
+\end{schema}
+
+\section*{Emergency override (S5)}
+Set by the vault authority through DeclareEmergency. Ownership is unchanged.
+\begin{schema}{DeclareEmergency}
+\Delta VaultState
+\where
+emergency = no \\
+emergency' = yes \\
+owner' = owner \\
+species' = species \\
+status' = status \\
+location' = location \\
+registered' = registered \\
+capacity' = capacity \\
+temp' = temp \\
+mode' = mode \\
+inspected' = inspected \\
+used' = used
+\end{schema}
+
+\begin{schema}{EmergencyRelease}
+\Delta VaultState \\
+b? : BOX
+\where
+emergency = yes \\
+b? \in \dom location \\
+status' = status \oplus \{b? \mapsto withdrawn\} \\
+location' = \{b?\} \ndres location \\
+owner' = owner \\
+species' = species \\
+registered' = registered \\
+capacity' = capacity \\
+temp' = temp \\
+mode' = mode \\
+inspected' = inspected \\
+used' = used \\
+emergency' = emergency
+\end{schema}
+
+\section*{Error cases and total Withdraw}
+\begin{schema}{UnknownBox}
+\Xi VaultState \\
+d? : DEPOSITOR \\
+b? : BOX \\
+report! : REPORT
+\where
+b? \notin \dom owner \\
+report! = unknownBox
+\end{schema}
+
+\begin{schema}{NotOwner}
+\Xi VaultState \\
+d? : DEPOSITOR \\
+b? : BOX \\
+report! : REPORT
+\where
+b? \in \dom owner \\
+owner~b? \neq d? \\
+report! = notOwner
+\end{schema}
+
+\begin{schema}{BoxNotStored}
+\Xi VaultState \\
+d? : DEPOSITOR \\
+b? : BOX \\
+report! : REPORT
+\where
+b? \in \dom owner \\
+owner~b? = d? \\
+status~b? \neq stored \\
+report! = boxNotStored
+\end{schema}
+
+\begin{schema}{ChamberInMaintenance}
+\Xi VaultState \\
+d? : DEPOSITOR \\
+b? : BOX \\
+report! : REPORT
+\where
+b? \in \dom owner \\
+owner~b? = d? \\
+status~b? = stored \\
+mode~(location~b?) = maintenance \\
+report! = inMaintenance
+\end{schema}
+
+\begin{schema}{QuotaExceeded}
+\Xi VaultState \\
+d? : DEPOSITOR \\
+b? : BOX \\
+report! : REPORT
+\where
+b? \in \dom owner \\
+owner~b? = d? \\
+status~b? = stored \\
+mode~(location~b?) = normal \\
+5 * (used(d?, species~b?) + 1) > \\
+\t1 \# \{ x : \dom location | owner~x = d? \land species~x = species~b? \} \\
+\t2 + used(d?, species~b?) \\
+report! = quotaExceeded
+\end{schema}
+
+\begin{zed}
+Withdraw \defs WithdrawOK \lor UnknownBox \lor NotOwner \lor BoxNotStored \\
+\t1 \lor ChamberInMaintenance \lor QuotaExceeded
+\end{zed}
+\end{document}

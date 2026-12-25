@@ -1,0 +1,19 @@
+Defect ID,Req ID,Category,Description,Evidence,Severity,Suggested fix,Status,Closure evidence
+D-01,S2,Vagueness,No capacity number,"""a large number""",Medium,Capacity is as stated in S3; remove S2.,Closed,maxCap; VaultState capacity invariant
+D-02,"S2, S3",Redundancy,S2 repeats S3 without adding information,Both describe capacity,Low,Delete S2.,Closed,maxCap replaces S2
+D-03,S3,Incompleteness,Behaviour when a chamber is full is not stated,"""hold at most""",Medium,ASSUMPTION-3: it is rejected.,Closed,Deposit precondition
+D-04,"S4, S5",Contradiction,Owner-only withdrawal conflicts with release to any party,"""only that depositor"" vs ""any requesting party""",High,"ASSUMPTION-4: yes, only by the authority during a declared emergency; ownership is unchanged.",Closed,EmergencyRelease
+D-05,S5,Vagueness,Emergency is not defined or declared,"""In an emergency""",High,ASSUMPTION-5: the vault authority declares it.,Closed,DeclareEmergency
+D-06,S6,Non-verifiability,Safe temperature has no value,"""safe temperature""",High,At most -18°C outside maintenance.,Closed,Temperature invariant
+D-07,"S6, S7",Redundancy,S6 is covered by the limit in S7,Both constrain temperature,Low,Merge S6 into S7.,Closed,Temperature invariant
+D-08,"S7, S8",Contradiction,Never above -18°C conflicts with warming to 0°C,"""never"" vs ""may be warmed""",High,ASSUMPTION-6: -18°C applies in normal mode; 0°C is the maximum in maintenance.,Closed,mode component and invariant
+D-09,S8,Incompleteness,No maintenance duration or rule for boxes inside,"""During maintenance""",High,ASSUMPTION-7: boxes stay; deposits and owner withdrawals are blocked.,Open,
+D-10,S9,Vagueness,Low viability has no threshold,"""low viability""",High,ASSUMPTION-8: below 85 percent germination.,Open,
+D-11,S9,Non-verifiability,Promptly has no time limit,"""promptly""",Medium,ASSUMPTION-9: within 24 hours of the test result.,Open,
+D-12,S10,Incompleteness,Year and base of the 20 percent are undefined,"""20% of its boxes"" ""per year""",High,ASSUMPTION-2: calendar year; base is boxes held plus boxes already withdrawn that year.,Closed,WithdrawOK and QuotaExceeded
+D-13,S10,Infeasibility,A depositor with fewer than 5 boxes of a species can never withdraw,20% of 4 boxes is under 1,High,ASSUMPTION-10: round down until the vault authority confirms.,Closed,Rule formalised with round down
+D-14,"S5, S10",Contradiction,Quota may block emergency release,No exception in S10,High,ASSUMPTION-11: no.,Closed,EmergencyRelease has no quota
+D-15,S11,Incompleteness,Failed re-inspection and criteria are not stated,"""after re-inspection""",Medium,ASSUMPTION-12: only a passed box becomes eligible.,Closed,inspected set and Redeposit
+D-16,S12,Vagueness,Good audit trail cannot be judged,"""good""",Medium,"ASSUMPTION-13: record who, action, box and time; keep 10 years.",Open,
+D-17,S12,Untraceability,No stated source or acceptance criterion for auditing,"""all actions"" is not listed",Low,ASSUMPTION-14: the vault authority and depositors.,Open,
+D-18,"S1, S4",Incompleteness,Depositor registration and ownership transfer are not specified,No registration process,Medium,ASSUMPTION-15: registration is external; no transfers.,Open,

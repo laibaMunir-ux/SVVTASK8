@@ -1,0 +1,515 @@
+$ fuzz -p fuzzlib -t psvs.tex
+Given DEPOSITOR
+
+Given BOX
+
+Given CHAMBER
+
+Given SPECIES
+
+Given STATUS
+
+Var stored: STATUS
+
+Var withdrawn: STATUS
+
+Var quarantined: STATUS
+
+Given MODE
+
+Var normal: MODE
+
+Var maintenance: MODE
+
+Given FLAG
+
+Var yes: FLAG
+
+Var no: FLAG
+
+Given REPORT
+
+Var ok: REPORT
+
+Var notOwner: REPORT
+
+Var inMaintenance: REPORT
+
+Var quotaExceeded: REPORT
+
+Var boxNotStored: REPORT
+
+Var unknownBox: REPORT
+
+Var c1: CHAMBER
+
+Var c2: CHAMBER
+
+Var c3: CHAMBER
+
+Var c4: CHAMBER
+
+Var maxCap: CHAMBER -+> NN
+
+Schema VaultState
+    registered: P DEPOSITOR
+    owner: BOX -++> DEPOSITOR
+    species: BOX -++> SPECIES
+    status: BOX -++> STATUS
+    location: BOX -++> CHAMBER
+    capacity: CHAMBER -+> NN
+    temp: CHAMBER -+> ZZ
+    mode: CHAMBER -+> MODE
+    inspected: P BOX
+    used: DEPOSITOR x SPECIES -+> NN
+    emergency: FLAG
+End
+
+Schema InitVaultState
+    registered': P DEPOSITOR
+    owner': BOX -++> DEPOSITOR
+    species': BOX -++> SPECIES
+    status': BOX -++> STATUS
+    location': BOX -++> CHAMBER
+    capacity': CHAMBER -+> NN
+    temp': CHAMBER -+> ZZ
+    mode': CHAMBER -+> MODE
+    inspected': P BOX
+    used': DEPOSITOR x SPECIES -+> NN
+    emergency': FLAG
+End
+
+Schema \Delta VaultState
+    registered: P DEPOSITOR
+    owner: BOX -++> DEPOSITOR
+    species: BOX -++> SPECIES
+    status: BOX -++> STATUS
+    location: BOX -++> CHAMBER
+    capacity: CHAMBER -+> NN
+    temp: CHAMBER -+> ZZ
+    mode: CHAMBER -+> MODE
+    inspected: P BOX
+    used: DEPOSITOR x SPECIES -+> NN
+    emergency: FLAG
+    registered': P DEPOSITOR
+    owner': BOX -++> DEPOSITOR
+    species': BOX -++> SPECIES
+    status': BOX -++> STATUS
+    location': BOX -++> CHAMBER
+    capacity': CHAMBER -+> NN
+    temp': CHAMBER -+> ZZ
+    mode': CHAMBER -+> MODE
+    inspected': P BOX
+    used': DEPOSITOR x SPECIES -+> NN
+    emergency': FLAG
+End
+
+Schema Deposit
+    registered: P DEPOSITOR
+    owner: BOX -++> DEPOSITOR
+    species: BOX -++> SPECIES
+    status: BOX -++> STATUS
+    location: BOX -++> CHAMBER
+    capacity: CHAMBER -+> NN
+    temp: CHAMBER -+> ZZ
+    mode: CHAMBER -+> MODE
+    inspected: P BOX
+    used: DEPOSITOR x SPECIES -+> NN
+    emergency: FLAG
+    registered': P DEPOSITOR
+    owner': BOX -++> DEPOSITOR
+    species': BOX -++> SPECIES
+    status': BOX -++> STATUS
+    location': BOX -++> CHAMBER
+    capacity': CHAMBER -+> NN
+    temp': CHAMBER -+> ZZ
+    mode': CHAMBER -+> MODE
+    inspected': P BOX
+    used': DEPOSITOR x SPECIES -+> NN
+    emergency': FLAG
+    c?: CHAMBER
+    d?: DEPOSITOR
+    b?: BOX
+    s?: SPECIES
+End
+
+Schema WithdrawOK
+    registered: P DEPOSITOR
+    owner: BOX -++> DEPOSITOR
+    species: BOX -++> SPECIES
+    status: BOX -++> STATUS
+    location: BOX -++> CHAMBER
+    capacity: CHAMBER -+> NN
+    temp: CHAMBER -+> ZZ
+    mode: CHAMBER -+> MODE
+    inspected: P BOX
+    used: DEPOSITOR x SPECIES -+> NN
+    emergency: FLAG
+    registered': P DEPOSITOR
+    owner': BOX -++> DEPOSITOR
+    species': BOX -++> SPECIES
+    status': BOX -++> STATUS
+    location': BOX -++> CHAMBER
+    capacity': CHAMBER -+> NN
+    temp': CHAMBER -+> ZZ
+    mode': CHAMBER -+> MODE
+    inspected': P BOX
+    used': DEPOSITOR x SPECIES -+> NN
+    emergency': FLAG
+    d?: DEPOSITOR
+    b?: BOX
+    report!: REPORT
+End
+
+Schema Inspect
+    registered: P DEPOSITOR
+    owner: BOX -++> DEPOSITOR
+    species: BOX -++> SPECIES
+    status: BOX -++> STATUS
+    location: BOX -++> CHAMBER
+    capacity: CHAMBER -+> NN
+    temp: CHAMBER -+> ZZ
+    mode: CHAMBER -+> MODE
+    inspected: P BOX
+    used: DEPOSITOR x SPECIES -+> NN
+    emergency: FLAG
+    registered': P DEPOSITOR
+    owner': BOX -++> DEPOSITOR
+    species': BOX -++> SPECIES
+    status': BOX -++> STATUS
+    location': BOX -++> CHAMBER
+    capacity': CHAMBER -+> NN
+    temp': CHAMBER -+> ZZ
+    mode': CHAMBER -+> MODE
+    inspected': P BOX
+    used': DEPOSITOR x SPECIES -+> NN
+    emergency': FLAG
+    b?: BOX
+End
+
+Schema Redeposit
+    registered: P DEPOSITOR
+    owner: BOX -++> DEPOSITOR
+    species: BOX -++> SPECIES
+    status: BOX -++> STATUS
+    location: BOX -++> CHAMBER
+    capacity: CHAMBER -+> NN
+    temp: CHAMBER -+> ZZ
+    mode: CHAMBER -+> MODE
+    inspected: P BOX
+    used: DEPOSITOR x SPECIES -+> NN
+    emergency: FLAG
+    registered': P DEPOSITOR
+    owner': BOX -++> DEPOSITOR
+    species': BOX -++> SPECIES
+    status': BOX -++> STATUS
+    location': BOX -++> CHAMBER
+    capacity': CHAMBER -+> NN
+    temp': CHAMBER -+> ZZ
+    mode': CHAMBER -+> MODE
+    inspected': P BOX
+    used': DEPOSITOR x SPECIES -+> NN
+    emergency': FLAG
+    c?: CHAMBER
+    d?: DEPOSITOR
+    b?: BOX
+End
+
+Schema StartMaintenance
+    registered: P DEPOSITOR
+    owner: BOX -++> DEPOSITOR
+    species: BOX -++> SPECIES
+    status: BOX -++> STATUS
+    location: BOX -++> CHAMBER
+    capacity: CHAMBER -+> NN
+    temp: CHAMBER -+> ZZ
+    mode: CHAMBER -+> MODE
+    inspected: P BOX
+    used: DEPOSITOR x SPECIES -+> NN
+    emergency: FLAG
+    registered': P DEPOSITOR
+    owner': BOX -++> DEPOSITOR
+    species': BOX -++> SPECIES
+    status': BOX -++> STATUS
+    location': BOX -++> CHAMBER
+    capacity': CHAMBER -+> NN
+    temp': CHAMBER -+> ZZ
+    mode': CHAMBER -+> MODE
+    inspected': P BOX
+    used': DEPOSITOR x SPECIES -+> NN
+    emergency': FLAG
+    c?: CHAMBER
+End
+
+Schema \Xi VaultState
+    registered: P DEPOSITOR
+    owner: BOX -++> DEPOSITOR
+    species: BOX -++> SPECIES
+    status: BOX -++> STATUS
+    location: BOX -++> CHAMBER
+    capacity: CHAMBER -+> NN
+    temp: CHAMBER -+> ZZ
+    mode: CHAMBER -+> MODE
+    inspected: P BOX
+    used: DEPOSITOR x SPECIES -+> NN
+    emergency: FLAG
+    registered': P DEPOSITOR
+    owner': BOX -++> DEPOSITOR
+    species': BOX -++> SPECIES
+    status': BOX -++> STATUS
+    location': BOX -++> CHAMBER
+    capacity': CHAMBER -+> NN
+    temp': CHAMBER -+> ZZ
+    mode': CHAMBER -+> MODE
+    inspected': P BOX
+    used': DEPOSITOR x SPECIES -+> NN
+    emergency': FLAG
+End
+
+Schema QueryChamberLoad
+    registered: P DEPOSITOR
+    owner: BOX -++> DEPOSITOR
+    species: BOX -++> SPECIES
+    status: BOX -++> STATUS
+    location: BOX -++> CHAMBER
+    capacity: CHAMBER -+> NN
+    temp: CHAMBER -+> ZZ
+    mode: CHAMBER -+> MODE
+    inspected: P BOX
+    used: DEPOSITOR x SPECIES -+> NN
+    emergency: FLAG
+    registered': P DEPOSITOR
+    owner': BOX -++> DEPOSITOR
+    species': BOX -++> SPECIES
+    status': BOX -++> STATUS
+    location': BOX -++> CHAMBER
+    capacity': CHAMBER -+> NN
+    temp': CHAMBER -+> ZZ
+    mode': CHAMBER -+> MODE
+    inspected': P BOX
+    used': DEPOSITOR x SPECIES -+> NN
+    emergency': FLAG
+    c?: CHAMBER
+    load!: NN
+End
+
+Schema DeclareEmergency
+    registered: P DEPOSITOR
+    owner: BOX -++> DEPOSITOR
+    species: BOX -++> SPECIES
+    status: BOX -++> STATUS
+    location: BOX -++> CHAMBER
+    capacity: CHAMBER -+> NN
+    temp: CHAMBER -+> ZZ
+    mode: CHAMBER -+> MODE
+    inspected: P BOX
+    used: DEPOSITOR x SPECIES -+> NN
+    emergency: FLAG
+    registered': P DEPOSITOR
+    owner': BOX -++> DEPOSITOR
+    species': BOX -++> SPECIES
+    status': BOX -++> STATUS
+    location': BOX -++> CHAMBER
+    capacity': CHAMBER -+> NN
+    temp': CHAMBER -+> ZZ
+    mode': CHAMBER -+> MODE
+    inspected': P BOX
+    used': DEPOSITOR x SPECIES -+> NN
+    emergency': FLAG
+End
+
+Schema EmergencyRelease
+    registered: P DEPOSITOR
+    owner: BOX -++> DEPOSITOR
+    species: BOX -++> SPECIES
+    status: BOX -++> STATUS
+    location: BOX -++> CHAMBER
+    capacity: CHAMBER -+> NN
+    temp: CHAMBER -+> ZZ
+    mode: CHAMBER -+> MODE
+    inspected: P BOX
+    used: DEPOSITOR x SPECIES -+> NN
+    emergency: FLAG
+    registered': P DEPOSITOR
+    owner': BOX -++> DEPOSITOR
+    species': BOX -++> SPECIES
+    status': BOX -++> STATUS
+    location': BOX -++> CHAMBER
+    capacity': CHAMBER -+> NN
+    temp': CHAMBER -+> ZZ
+    mode': CHAMBER -+> MODE
+    inspected': P BOX
+    used': DEPOSITOR x SPECIES -+> NN
+    emergency': FLAG
+    b?: BOX
+End
+
+Schema UnknownBox
+    registered: P DEPOSITOR
+    owner: BOX -++> DEPOSITOR
+    species: BOX -++> SPECIES
+    status: BOX -++> STATUS
+    location: BOX -++> CHAMBER
+    capacity: CHAMBER -+> NN
+    temp: CHAMBER -+> ZZ
+    mode: CHAMBER -+> MODE
+    inspected: P BOX
+    used: DEPOSITOR x SPECIES -+> NN
+    emergency: FLAG
+    registered': P DEPOSITOR
+    owner': BOX -++> DEPOSITOR
+    species': BOX -++> SPECIES
+    status': BOX -++> STATUS
+    location': BOX -++> CHAMBER
+    capacity': CHAMBER -+> NN
+    temp': CHAMBER -+> ZZ
+    mode': CHAMBER -+> MODE
+    inspected': P BOX
+    used': DEPOSITOR x SPECIES -+> NN
+    emergency': FLAG
+    d?: DEPOSITOR
+    b?: BOX
+    report!: REPORT
+End
+
+Schema NotOwner
+    registered: P DEPOSITOR
+    owner: BOX -++> DEPOSITOR
+    species: BOX -++> SPECIES
+    status: BOX -++> STATUS
+    location: BOX -++> CHAMBER
+    capacity: CHAMBER -+> NN
+    temp: CHAMBER -+> ZZ
+    mode: CHAMBER -+> MODE
+    inspected: P BOX
+    used: DEPOSITOR x SPECIES -+> NN
+    emergency: FLAG
+    registered': P DEPOSITOR
+    owner': BOX -++> DEPOSITOR
+    species': BOX -++> SPECIES
+    status': BOX -++> STATUS
+    location': BOX -++> CHAMBER
+    capacity': CHAMBER -+> NN
+    temp': CHAMBER -+> ZZ
+    mode': CHAMBER -+> MODE
+    inspected': P BOX
+    used': DEPOSITOR x SPECIES -+> NN
+    emergency': FLAG
+    d?: DEPOSITOR
+    b?: BOX
+    report!: REPORT
+End
+
+Schema BoxNotStored
+    registered: P DEPOSITOR
+    owner: BOX -++> DEPOSITOR
+    species: BOX -++> SPECIES
+    status: BOX -++> STATUS
+    location: BOX -++> CHAMBER
+    capacity: CHAMBER -+> NN
+    temp: CHAMBER -+> ZZ
+    mode: CHAMBER -+> MODE
+    inspected: P BOX
+    used: DEPOSITOR x SPECIES -+> NN
+    emergency: FLAG
+    registered': P DEPOSITOR
+    owner': BOX -++> DEPOSITOR
+    species': BOX -++> SPECIES
+    status': BOX -++> STATUS
+    location': BOX -++> CHAMBER
+    capacity': CHAMBER -+> NN
+    temp': CHAMBER -+> ZZ
+    mode': CHAMBER -+> MODE
+    inspected': P BOX
+    used': DEPOSITOR x SPECIES -+> NN
+    emergency': FLAG
+    d?: DEPOSITOR
+    b?: BOX
+    report!: REPORT
+End
+
+Schema ChamberInMaintenance
+    registered: P DEPOSITOR
+    owner: BOX -++> DEPOSITOR
+    species: BOX -++> SPECIES
+    status: BOX -++> STATUS
+    location: BOX -++> CHAMBER
+    capacity: CHAMBER -+> NN
+    temp: CHAMBER -+> ZZ
+    mode: CHAMBER -+> MODE
+    inspected: P BOX
+    used: DEPOSITOR x SPECIES -+> NN
+    emergency: FLAG
+    registered': P DEPOSITOR
+    owner': BOX -++> DEPOSITOR
+    species': BOX -++> SPECIES
+    status': BOX -++> STATUS
+    location': BOX -++> CHAMBER
+    capacity': CHAMBER -+> NN
+    temp': CHAMBER -+> ZZ
+    mode': CHAMBER -+> MODE
+    inspected': P BOX
+    used': DEPOSITOR x SPECIES -+> NN
+    emergency': FLAG
+    d?: DEPOSITOR
+    b?: BOX
+    report!: REPORT
+End
+
+Schema QuotaExceeded
+    registered: P DEPOSITOR
+    owner: BOX -++> DEPOSITOR
+    species: BOX -++> SPECIES
+    status: BOX -++> STATUS
+    location: BOX -++> CHAMBER
+    capacity: CHAMBER -+> NN
+    temp: CHAMBER -+> ZZ
+    mode: CHAMBER -+> MODE
+    inspected: P BOX
+    used: DEPOSITOR x SPECIES -+> NN
+    emergency: FLAG
+    registered': P DEPOSITOR
+    owner': BOX -++> DEPOSITOR
+    species': BOX -++> SPECIES
+    status': BOX -++> STATUS
+    location': BOX -++> CHAMBER
+    capacity': CHAMBER -+> NN
+    temp': CHAMBER -+> ZZ
+    mode': CHAMBER -+> MODE
+    inspected': P BOX
+    used': DEPOSITOR x SPECIES -+> NN
+    emergency': FLAG
+    d?: DEPOSITOR
+    b?: BOX
+    report!: REPORT
+End
+
+Schema Withdraw
+    registered: P DEPOSITOR
+    owner: BOX -++> DEPOSITOR
+    species: BOX -++> SPECIES
+    status: BOX -++> STATUS
+    location: BOX -++> CHAMBER
+    capacity: CHAMBER -+> NN
+    temp: CHAMBER -+> ZZ
+    mode: CHAMBER -+> MODE
+    inspected: P BOX
+    used: DEPOSITOR x SPECIES -+> NN
+    emergency: FLAG
+    registered': P DEPOSITOR
+    owner': BOX -++> DEPOSITOR
+    species': BOX -++> SPECIES
+    status': BOX -++> STATUS
+    location': BOX -++> CHAMBER
+    capacity': CHAMBER -+> NN
+    temp': CHAMBER -+> ZZ
+    mode': CHAMBER -+> MODE
+    inspected': P BOX
+    used': DEPOSITOR x SPECIES -+> NN
+    emergency': FLAG
+    d?: DEPOSITOR
+    b?: BOX
+    report!: REPORT
+End
+
+exit status: 0
